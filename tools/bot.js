@@ -98,8 +98,12 @@ async () => {
         await sleep(500); log.drag = G.pending === p ? '실패' : '성공'; if (G.pending === p) p.finish();
       } else p.finish();
       log.gestures = (log.gestures || 0) + 1; await sleep(350);
-    } else if (p.type === 'hold' && !holding) {
-      holding = true; ptr(btn, 'pointerdown');
+    } else if (p.type === 'rub') {
+      // 손가락으로 문지르듯 좌우로 끈다
+      const g = $('rub'); ptr(g, 'pointerdown', 400, 300);
+      for (let i = 1; i <= 120 && G.pending === p; i++) { ptr(g, 'pointermove', i % 2 ? 460 : 400, 300); if (i % 10 === 0) await sleep(60); }
+      if (G.pending === p) { log.rubFail = (log.rubFail || 0) + 1; p.finish(); }
+      log.rubs = (log.rubs || 0) + 1; await sleep(350);
     }
   }
   const missing = Object.keys(RULES).filter((k) => !G.met.has(k));

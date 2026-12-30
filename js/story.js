@@ -1,6 +1,6 @@
 // 하루의 이야기. 각 장은 setup(무대 놓기)과 run(진행)으로 되어 있다.
 const CHAPTERS = (() => {
-  const { dial, say, peek, note, gesture, talk, decide, act, reach, hold, walkPick, meet, setGoal } = Story;
+  const { dial, say, peek, note, gesture, talk, decide, act, reach, rub, walkPick, meet, setGoal } = Story;
   const W = World;
   const P = () => W.player.position;
   const follow = (n) => { n.userData.follow = true; };
@@ -56,6 +56,17 @@ const CHAPTERS = (() => {
       wisp(0x8fd8ff, [1.7 + r(1.2), 1.6 + r(0.6), -4.7], [1.4 + r(3), 0.5 + Math.random() * 1.0, -2.0 + r(1.8)]);
     });
     Sound.play('good'); setGoal('');
+  }
+  // 세면대 손 씻기: 거품은 흰 방울, 물은 파란 방울
+  const BASIN = [-3.8, 0.95, 4];
+  const foam = () => W.puff(-3.8, 0.95, 4, 0xffffff, 2, 0.7, 0.05);
+  const water = () => W.puff(-3.8, 1.0, 4, 0x6fc4ff, 3, -0.3, 0.04);
+  async function washHands(goal, total) {
+    await gesture({ label: '수도꼭지 틀기', at: [-3.8, 1.15, 3.8] });
+    water();
+    await rub({ label: '비누 칠', goal, at: BASIN, length: total ? 4200 : 1800, total, unit: '초', stages: total ? ['손바닥 문지르기', '손등 문지르기', '손가락 사이', '손톱 밑까지'] : [], onRub: foam });
+    await rub({ label: '물로 헹구기', goal: '문질러서 거품을 씻어 내요', at: BASIN, length: 900, onRub: water });
+    await gesture({ label: '수도꼭지 잠그기', at: [-3.8, 1.15, 3.8] });
   }
   // 직접 들고 걸어가서 내려놓기: 물건을 누르면 다가가 들고, 놓을 곳을 누르면 안고 걸어간다
   async function haul(label, obj, dest, height) {
@@ -549,7 +560,9 @@ const CHAPTERS = (() => {
           ],
         });
         await act({ at: [-3.8, 3], label: '손 씻기', goal: '세면대에서 손 씻기' });
-        await hold({ label: '비누 칠', goal: '흐르는 물에 비누로! 꾹 누르고 있어요', seconds: 5, total: 30, unit: '초', onTick: () => { W.puff(-3.8, 0.95, 4, 0xffffff, 4, 0.6, 0.09); W.puff(-3.8, 0.9, 4, 0x6fc4ff, 2, 0.2, 0.05); } });
+        W.closeup(-3.8, 3.4, 4.8); W.player.rotation.y = 0;
+        await washHands('흐르는 물에 비누로 문질러요', 30);
+        W.closeup();
         meet('3f', '8b');
         await say('나', '30초 넘게 손바닥, 손등, 손가락 사이, 손톱 밑까지! 밥 먹기 전과 먹은 뒤, 코 푼 뒤, 기침·재채기한 뒤에도 씻어야지.');
         pose('나', 'cough');
@@ -564,7 +577,7 @@ const CHAPTERS = (() => {
               await gesture({ label: '마스크 쓰기', at: [P().x, 1.5, P().z], dir: [0, -1], pose: 'reach', move: (k) => { mask.visible = k > 0.5; } });
               mask.visible = true; pose('나', null);
               await W.go('me', [[-3.8, 3]], 3); W.player.rotation.y = 0; W.closeup(-3.8, 3.4, 4.5);
-              await hold({ label: '손 씻기', goal: '기침한 뒤에는 손 씻기! 꾹 누르고 있어요', seconds: 2.5, onTick: () => { W.puff(-3.8, 0.95, 4, 0xffffff, 4, 0.6, 0.09); W.puff(-3.8, 0.9, 4, 0x6fc4ff, 2, 0.2, 0.05); } });
+              await washHands('기침한 뒤에는 손 씻기!');
               W.closeup();
             }, then: '"우리 손주 다 컸네." 마스크를 쓰니 할머니도 안심이야.' },
             { t: '손바닥으로 막고 그 손으로 케이크를 나른다', then: '케이크 접시에 손자국이… 할머니께 감기를 선물할 뻔했어.', hint: '손바닥에 묻은 침방울은 그다음에 어디로 갈까요?' },
@@ -585,7 +598,12 @@ const CHAPTERS = (() => {
           ],
         });
         await act({ at: [-5.6, 3], label: '씻기', goal: '욕실에서 씻고 옷 갈아입기' });
-        await hold({ label: '씻기', goal: '꾹 눌러 목욕하기', seconds: 2.5, onTick: () => { W.puff(-5.8, 0.7, 4, 0xffffff, 6, 0.8, 0.12); W.puff(-5.6, 1.6, 4, 0x6fc4ff, 3, -0.8, 0.05); } });
+        W.player.userData.mask.visible = false; W.closeup(-5.5, 3.4, 5);
+        await gesture({ label: '물 받기', at: [-5.0, 1.0, 4] });
+        W.puff(-5.2, 0.8, 4, 0x6fc4ff, 14, 0.4, 0.08);
+        await rub({ label: '몸 씻기', goal: '문질러서 깨끗이 씻어요', at: [-5.6, 1.0, 3.4], length: 2400, onRub: () => { W.puff(-5.6, 0.9, 3.2, 0xffffff, 3, 1.1, 0.07); W.puff(-5.6, 1.7, 3.2, 0x6fc4ff, 3, -0.8, 0.05); } });
+        await gesture({ label: '옷 갈아입기', at: [-5.6, 1.1, 3] });
+        W.puff(-5.6, 1.1, 3, 0xffe08a, 18, 0.8, 0.1); W.closeup();
         meet('3b');
         await say('나', '개운해! 젖고 더러워진 옷은 빨래 바구니에.');
         W.player.userData.mask.visible = false;

@@ -111,7 +111,7 @@
     const dt = Math.min(0.05, (now - last) / 1000); last = now;
     let moving = false;
     if (playing && !G.paused) {
-      if ($('dialog').classList.contains('hidden') && G.pending && G.pending.type !== 'hold' && G.pending.type !== 'gesture') {
+      if ($('dialog').classList.contains('hidden') && G.pending && G.pending.type !== 'rub' && G.pending.type !== 'gesture') {
         const m = Input.move(), len = Math.hypot(m.x, m.y);
         if (len > 0) {
           const k = 4.6 * dt / Math.max(1, len);

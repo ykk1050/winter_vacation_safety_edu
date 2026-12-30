@@ -272,12 +272,38 @@ const Story = (() => {
     });
   }
   // 버튼을 누르고 있기 (손 씻기 30초, 환기 10분 등)
-  function hold({ label, goal, seconds, unit, total, onTick }) {
+  // 문지르기: 동그라미 안에서 손가락을 이리저리 움직인 거리만큼 진행된다
+  function rub({ label, goal, at, length = 1500, total = 0, unit = '', stages = [], onRub }) {
+    const run = G.run, el = $('rub'), name = el.querySelector('b'), me = World.player.userData;
     setGoal(goal);
     return new Promise((res, rej) => {
-      Input.reset();
-      World.player.userData.pose = 'reach';
-      G.pending = { type: 'hold', label, run: G.run, t: 0, seconds, unit, total, onTick, beat: 0, res: () => { G.pending = null; World.player.userData.pose = null; Sound.play('good'); res(); }, rej };
+      Input.reset(); $('stickZone').classList.add('hidden'); $('actBtn').classList.add('hidden');
+      let id = null, x = 0, y = 0, moved = 0, beat = 0, done = false, rest = 0;
+      const show = () => {
+        const k = Math.min(1, moved / length);
+        el.style.setProperty('--p', `${k * 360}deg`);
+        name.textContent = stages.length ? stages[Math.min(stages.length - 1, Math.floor(k * stages.length))] : label;
+        if (total) setGoal(`${goal} — ${Math.floor(k * total)}${unit} / ${total}${unit}`);
+      };
+      const off = () => { clearTimeout(rest); el.classList.add('hidden'); el.onpointerdown = el.onpointermove = el.onpointerup = el.onpointercancel = null; };
+      const finish = () => {
+        if (done) return; done = true; off(); G.pending = null; me.pose = null; Sound.play('good'); setGoal('');
+        $('stickZone').classList.remove('hidden'); $('actBtn').classList.remove('hidden');
+        run === G.run ? res() : rej(new Abort());
+      };
+      el.onpointerdown = (ev) => { ev.preventDefault(); id = ev.pointerId; x = ev.clientX; y = ev.clientY; try { el.setPointerCapture(id); } catch { /* 가짜 터치 */ } };
+      el.onpointermove = (ev) => {
+        if (ev.pointerId !== id) return;
+        const d = Math.min(80, Math.hypot(ev.clientX - x, ev.clientY - y)); x = ev.clientX; y = ev.clientY;
+        if (!d) return;
+        moved += d; beat += d; me.pose = 'scrub'; me.rub = (me.rub || 0) + d * 0.05;
+        clearTimeout(rest); rest = setTimeout(() => { me.pose = 'reach'; }, 250);
+        if (beat > 60) { beat = 0; if (onRub) onRub(); }
+        show(); if (moved >= length) finish();
+      };
+      el.onpointerup = el.onpointercancel = () => { id = null; };
+      me.pose = 'reach'; show(); el.classList.remove('hidden');
+      G.pending = { type: 'rub', at, label, run, finish, off, el, rej };
     });
   }
   // 직접 걸어서 고르기: 갈 곳 여러 개, 또는 가면 안 되는 구역(zone)
@@ -329,21 +355,15 @@ const Story = (() => {
       } else if (p.type === 'walk') {
         const s = p.spots.find((s) => (s.zone ? s.zone(pos.x, pos.z) : d(s.at) < (s.r || 1)));
         if (s) p.res(s);
-      } else if (p.type === 'hold') {
-        near = true;
-        if (Input.holding()) { p.t += dt; p.beat -= dt; if (p.onTick && p.beat <= 0) { p.beat = 0.18; p.onTick(); } }
-        fill.style.height = `${Math.min(100, p.t / p.seconds * 100)}%`;
-        if (p.total) $('goalText').textContent = `버튼을 꾹 누르고 있어요 — ${Math.min(p.total, Math.floor(p.t / p.seconds * p.total))}${p.unit} / ${p.total}${p.unit}`;
-        if (p.t >= p.seconds) p.res();
       }
     }
     const cur = G.pending;
-    if (cur && cur.type === 'gesture') {
+    if (cur && (cur.type === 'gesture' || cur.type === 'rub')) {
       const s = World.project(...cur.at), m = 80;
       cur.el.style.left = `${Math.max(m, Math.min(innerWidth - m, s.x))}px`;
       cur.el.style.top = `${Math.max(160, Math.min(innerHeight - m, s.y))}px`;
     }
-    text.textContent = cur && (cur.type === 'act' || cur.type === 'hold') ? cur.label : '행동';
+    text.textContent = cur && cur.type === 'act' ? cur.label : '행동';
     btn.classList.toggle('off', !near);
   }
 
@@ -354,5 +374,5 @@ const Story = (() => {
     World.cancel(new Abort()); World.clearRings(); UI.close(); clearBack(); $('phone').classList.add('hidden'); $('note').classList.add('hidden'); $('peek').classList.add('hidden');
   }
 
-  return { dial, say, peek, note, gesture, talk, pick, decide, act, reach, hold, walkPick, meet, tick, abort, setGoal, guard };
+  return { dial, say, peek, note, gesture, talk, pick, decide, act, reach, rub, walkPick, meet, tick, abort, setGoal, guard };
 })();

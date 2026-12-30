@@ -102,3 +102,9 @@ input[type=range]{width:220px;height:44px}
 #phone .fake{font-size:12px;color:#9aa3b8;margin-top:8px}
 @media (max-height:640px){#phone .keys button{width:52px;height:52px;font-size:22px}#phone .screen-num{font-size:30px;height:40px;line-height:40px}#phone .calling{padding:14px 0}}
 .label.warn{background:#ff4d3d;border-color:#fff;color:#fff;font-size:22px;padding:8px 16px;animation:shake .45s}
+#rub{position:fixed;z-index:6;width:180px;height:180px;margin:-90px 0 0 -90px;border-radius:50%;cursor:grab;touch-action:none}
+#rub::before{content:'';position:absolute;inset:20px;border-radius:50%;border:3px dashed #fff;box-shadow:0 0 0 2px #ff8a1f}
+#rub::after{content:'';position:absolute;inset:8px;border-radius:50%;background:conic-gradient(#2fb864 var(--p,0deg),#ffffff99 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 9px),#000 calc(100% - 8px));mask:radial-gradient(farthest-side,#0000 calc(100% - 9px),#000 calc(100% - 8px))}
+#rub i{position:absolute;left:0;right:0;top:24px;text-align:center;font-style:normal;font-size:34px;font-weight:900;color:#ff7a00;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;pointer-events:none;animation:wipe .8s ease-in-out infinite alternate}
+#rub b{position:absolute;top:176px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#fffffff0;border-radius:12px;padding:3px 12px;font-size:17px;pointer-events:none}
+@keyframes wipe{from{translate:-22px 0}to{translate:22px 0}}

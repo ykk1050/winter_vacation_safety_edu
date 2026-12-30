@@ -78,6 +78,7 @@ const World = (() => {
     else if (u.pose === 'reach') { b.rotation.x = -1.45; a.rotation.x = -1.0; u.body.rotation.x = 0.16; }
     else if (u.pose === 'phone') { a.position.set(-0.5, 1.02, 0.14); a.rotation.x = -2.75; a.rotation.z = 0.08; u.head.rotation.z = -0.09; } // 오른손의 전화기를 귀에
     else if (u.pose === 'drink') { b.position.set(0.3, 1.04, 0.24); b.rotation.x = -2.15; b.rotation.z = -0.5; u.head.rotation.x = -0.14; }
+    else if (u.pose === 'scrub') { const q = Math.sin(u.rub || 0); a.rotation.x = -1.15 + q * 0.3; b.rotation.x = -1.15 - q * 0.3; a.rotation.z = 0.4 + q * 0.2; b.rotation.z = -0.4 + q * 0.2; u.body.rotation.x = 0.2; }
     else if (u.pose === 'sad') { u.body.rotation.x = 0.25; }
     else if (u.pose === 'carry') { a.rotation.x = b.rotation.x = -1.35; a.rotation.z = 0.12; b.rotation.z = -0.12; }
     else if (u.pose === 'bend') { a.rotation.x = b.rotation.x = -1.0; u.body.rotation.x = 0.75; }
