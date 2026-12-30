@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>눈꽃마을의 겨울방학 — 안전 모험</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="labels"></div>
+
+<header id="hud" class="hidden">
+  <div id="goal"><b id="chapter"></b><span id="goalText"></span></div>
+  <div class="hudbtns">
+    <button id="bookBtn" type="button">📒 <span id="count">0</span></button>
+    <button id="pauseBtn" type="button" aria-label="일시정지">⏸</button>
+  </div>
+</header>
+<div id="arrow" class="hidden">➤</div>
+<div id="toast" class="hidden"></div>
+
+<div id="stickZone" class="hidden"><div id="stickBase"><div id="stickKnob"></div></div></div>
+<button id="actBtn" class="hidden" type="button"><span id="actText">살펴보기</span><i id="actFill"></i></button>
+
+<div id="grab" class="hidden"><i></i><b></b></div>
+
+<div id="rewind" class="hidden">
+  <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="44" fill="#fff" stroke="#2f6fd0" stroke-width="7"/><g fill="#243250"><rect class="min" x="47.5" y="14" width="5" height="38" rx="2.5"/><rect class="hour" x="47" y="28" width="6" height="24" rx="3"/><circle cx="50" cy="50" r="6"/></g></svg>
+  <b>⏪ 시간 되감는 중</b>
+</div>
+<div id="frost" class="hidden"></div>
+<div id="fairy" class="hidden" aria-hidden="true">
+  <svg viewBox="0 0 120 120"><g stroke="#8fd4ff" stroke-width="9" stroke-linecap="round"><path d="M60 8V112M15 34L105 86M15 86L105 34"/></g><circle cx="60" cy="60" r="34" fill="#fff" stroke="#8fd4ff" stroke-width="5"/><g fill="#243250"><ellipse cx="48" cy="56" rx="4.5" ry="6.5"/><ellipse cx="72" cy="56" rx="4.5" ry="6.5"/></g><path d="M50 72Q60 82 70 72" fill="none" stroke="#243250" stroke-width="4" stroke-linecap="round"/><g fill="#ffb0b0"><circle cx="39" cy="69" r="5"/><circle cx="81" cy="69" r="5"/></g></svg>
+</div>
+
+<div id="dialog" class="hidden">
+  <div id="who"></div>
+  <p id="line"></p>
+  <div id="choices"></div>
+  <button id="next" type="button">다음 ▶</button>
+</div>
+
+<div id="note" class="hidden">
+  <div class="paper">
+    <i class="tape"></i>
+    <p class="to"></p>
+    <div class="body"></div>
+    <p class="from"></p>
+    <button id="noteOk" type="button">다 읽었어요</button>
+  </div>
+</div>
+
+<div id="peek" class="hidden">
+  <div class="frame">
+    <h3></h3>
+    <div class="pic"></div>
+    <p></p>
+    <button id="peekOk" type="button">확인했어요</button>
+  </div>
+</div>
+
+<div id="phone" class="hidden">
+  <div class="device">
+    <p class="hint"></p>
+    <div class="screen-num"></div>
+    <div class="keys"><button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button><button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button><button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button><button type="button" data-k="del" aria-label="지우기">⌫</button><button type="button" data-k="0">0</button><button type="button" data-k="call" class="call" aria-label="통화">📞</button></div>
+    <div class="calling hidden"><span>👮</span><b>112</b><em></em></div>
+    <p class="fake">게임 속 전화예요. 실제로 걸리지 않아요.</p>
+  </div>
+</div>
+
+<div id="title" class="screen">
+  <div class="card">
+    <p class="kicker">❄ 겨울방학 안전 3D 모험 ❄</p>
+    <h1>눈꽃마을의<br>겨울방학 첫날</h1>
+    <p>오늘 저녁은 <b>할머니 생신 잔치</b>!<br>케이크와 솔방울 선물을 준비해서 <b>안전하게</b> 돌아오세요.</p>
+    <p class="how">🕹 왼쪽 화면을 끌면 걸어요 · 오른쪽 큰 버튼으로 행동해요</p>
+    <div class="row">
+      <button id="startBtn" type="button" class="big">시작하기</button>
+      <button id="contBtn" type="button" class="big sub hidden">이어하기</button>
+    </div>
+  </div>
+  <footer>Created by gamtudyssam using AI · <span class="ver"></span> &nbsp;|&nbsp; <a href="credits.html" target="_blank" rel="noopener">출처와 라이선스</a></footer>
+</div>
+
+<div id="pause" class="screen hidden">
+  <div class="card">
+    <h2>잠깐 쉬기</h2>
+    <label>배경음악 <input id="musicVol" type="range" min="0" max="100"></label>
+    <label>효과음 <input id="sfxVol" type="range" min="0" max="100"></label>
+    <label class="check"><input id="lowFx" type="checkbox"> 눈·효과 줄이기</label>
+    <div class="row">
+      <button id="resumeBtn" type="button" class="big">계속하기</button>
+      <button id="homeBtn" type="button" class="big sub">처음 화면</button>
+    </div>
+    <footer>Created by gamtudyssam using AI · <span class="ver"></span> &nbsp;|&nbsp; <a href="credits.html" target="_blank" rel="noopener">출처와 라이선스</a></footer>
+  </div>
+</div>
+
+<div id="book" class="screen hidden">
+  <div class="card wide">
+    <h2>📒 나의 안전 수첩</h2>
+    <div id="bookBody"></div>
+    <div class="row"><button id="bookClose" type="button" class="big">닫기</button></div>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script src="js/version.js"></script>
+<script src="js/rules.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/props.js"></script>
+<script src="js/world.js"></script>
+<script src="js/pictures.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/story.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
