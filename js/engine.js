@@ -27,6 +27,7 @@ const Input = (() => {
   addEventListener('pointerup', up); addEventListener('pointercancel', up);
   btn.addEventListener('pointerdown', (e) => { e.preventDefault(); held = true; pressed = true; });
   addEventListener('keydown', (e) => {
+    if (e.target.tagName === 'INPUT' && e.target.type === 'text') return; // 이름 쓰는 중
     keys.add(e.code);
     if ((e.code === 'Space' || e.code === 'Enter') && !e.repeat) {
       if (!$('dialog').classList.contains('hidden')) { if (!$('next').classList.contains('hidden')) { e.preventDefault(); $('next').click(); } }
@@ -37,7 +38,7 @@ const Input = (() => {
   });
   addEventListener('keyup', (e) => keys.delete(e.code));
   addEventListener('blur', reset);
-  addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('contextmenu', (e) => { if (e.target.id !== 'certImg') e.preventDefault(); }); // 인증서는 길게 눌러 저장
   return {
     reset,
     move() {

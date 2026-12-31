@@ -7,6 +7,8 @@
   const show = (id, on) => $(id).classList.toggle('hidden', !on);
   const saved = () => Store.get('save', null);
   show('contBtn', !!(saved() && saved().ch > 0));
+  show('certBtn', Cert.earned());
+  $('certBtn').onclick = $('bookCert').onclick = () => Cert.open();
 
   async function start(from) {
     Story.abort();
@@ -28,6 +30,7 @@
         Story.guard(run);
       }
       Store.set('save', null);
+      Cert.earn(G.met.size);
       G.done = true;
       openBook(true);
     } catch (e) { if (!(e instanceof Abort)) throw e; }
@@ -35,8 +38,8 @@
 
   function toTitle() {
     Story.abort(); playing = false; G.paused = false; G.done = false;
-    ['pause', 'book', 'hud', 'stickZone', 'actBtn', 'arrow', 'toast'].forEach((i) => show(i, false));
-    show('title', true); show('contBtn', !!(saved() && saved().ch > 0));
+    ['pause', 'book', 'cert', 'hud', 'stickZone', 'actBtn', 'arrow', 'toast'].forEach((i) => show(i, false));
+    show('title', true); show('contBtn', !!(saved() && saved().ch > 0)); show('certBtn', Cert.earned());
   }
 
   function openBook(end) {
@@ -58,6 +61,7 @@
     }
     $('bookClose').textContent = end ? '처음 화면으로' : '닫기';
     $('bookClose').onclick = () => { if (end) toTitle(); else { show('book', false); G.paused = false; } };
+    show('bookCert', !!end);
     show('book', true); $('book').scrollTop = 0;
   }
 

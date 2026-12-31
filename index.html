@@ -80,6 +80,7 @@
     <div class="row">
       <button id="startBtn" type="button" class="big">시작하기</button>
       <button id="contBtn" type="button" class="big sub hidden">이어하기</button>
+      <button id="certBtn" type="button" class="big sub hidden">🏅 내 인증서</button>
     </div>
   </div>
   <footer>Created by gamtudyssam using AI · <span class="ver"></span> &nbsp;|&nbsp; <a href="credits.html" target="_blank" rel="noopener">출처와 라이선스</a></footer>
@@ -103,7 +104,23 @@
   <div class="card wide">
     <h2>📒 나의 안전 수첩</h2>
     <div id="bookBody"></div>
-    <div class="row"><button id="bookClose" type="button" class="big">닫기</button></div>
+    <div class="row"><button id="bookCert" type="button" class="big hidden">🏅 인증서 받기</button><button id="bookClose" type="button" class="big">닫기</button></div>
+  </div>
+</div>
+
+<div id="cert" class="screen hidden">
+  <div class="card wide">
+    <form id="certPick" autocomplete="off">
+      <h2>🏅 인증서에 넣을 이름</h2>
+      <p class="how">이름은 이 기기에만 저장되고, 어디로도 보내지 않아요</p>
+      <input id="certName" type="text" maxlength="12" placeholder="내 이름" aria-label="내 이름" enterkeyhint="done">
+      <div class="row"><button id="certMake" type="submit" class="big">인증서 만들기</button><button type="button" class="big sub certClose">닫기</button></div>
+    </form>
+    <div id="certShow" class="hidden">
+      <img id="certImg" alt="안전한 겨울방학 확인 인증서">
+      <p class="how">그림을 길게 누르거나 <b>이미지 저장</b>를 눌러 간직해요</p>
+      <div class="row"><a id="certSave" class="big" download="겨울방학_안전_인증서.png">이미지 저장</a><button id="certRedo" type="button" class="big sub">이름 바꾸기</button><button type="button" class="big sub certClose">닫기</button></div>
+    </div>
   </div>
 </div>
 
@@ -115,6 +132,7 @@
 <script src="js/world.js"></script>
 <script src="js/pictures.js"></script>
 <script src="js/engine.js"></script>
+<script src="js/cert.js"></script>
 <script src="js/story.js"></script>
 <script src="js/main.js"></script>
 </body>
