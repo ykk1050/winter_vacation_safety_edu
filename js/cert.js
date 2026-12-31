@@ -6,7 +6,7 @@ const Cert = (() => {
   const earned = () => !!record();
   function earn(met) {
     const d = new Date();
-    Store.set('cert', { ...record(), met, date: `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일` });
+    Store.set('cert', { met, date: `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일` });
     memory = Store.get('cert', { met, date: `${d.getFullYear()}년 ${d.getMonth() + 1}월 ${d.getDate()}일` });
   }
   let memory = null; // 저장이 막힌 기기에서도 이번에는 받을 수 있게

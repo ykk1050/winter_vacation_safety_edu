@@ -1,1 +1,1 @@
-const VERSION = 'v1.018';
+const VERSION = 'v1.019';
