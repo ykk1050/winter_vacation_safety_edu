@@ -313,6 +313,24 @@ const World = (() => {
     });
   }
 
+  // 따라오는 친구는 나·다른 사람과 겹치지 않게 옆으로 비켜선다
+  // 비스듬히 내려다보는 화면에서는 앞뒤 간격이 좁아 보이므로 z는 줄여서 잰다
+  const GAP = 1.35, DEPTH = 0.7;
+  function spread(dt) {
+    const people = actors();
+    people.forEach((n, i) => {
+      if (!n.userData.follow || n.userData.path) return;
+      for (const o of people) {
+        if (o === n) continue;
+        let dx = n.position.x - o.position.x, dz = (n.position.z - o.position.z) * DEPTH, d = Math.hypot(dx, dz);
+        if (d >= GAP) continue;
+        if (d < 0.01) { dx = Math.cos(i * 2.4); dz = Math.sin(i * 2.4); d = 0; } else { dx /= d; dz /= d; }
+        const s = Math.min(GAP - d, dt * 5);
+        n.position.x += dx * s; n.position.z += dz * s;
+      }
+    });
+  }
+
   let near = null;
   function update(dt, lowFx, focus) {
     const k = camera.aspect < 1.4 ? Math.min(1.7, 1.4 / camera.aspect) : 1;
@@ -351,8 +369,8 @@ const World = (() => {
         else { n.position.x += dx / d * st; n.position.z += dz / d * st; n.rotation.y = Math.atan2(dx, dz); }
         moving = true;
       } else if (n.userData.follow) {
-        const dx = player.position.x - n.position.x, dz = player.position.z - n.position.z, d = Math.hypot(dx, dz);
-        if (d > 1.5) { const s = Math.min(d - 1.5, dt * 4); n.position.x += dx / d * s; n.position.z += dz / d * s; n.rotation.y = Math.atan2(dx, dz); moving = s > dt; }
+        const dx = player.position.x - n.position.x, dz = player.position.z - n.position.z, d = Math.hypot(dx, dz), seen = Math.hypot(dx, dz * DEPTH);
+        if (seen > 1.5) { const s = Math.min(seen - 1.5, dt * 4); n.position.x += dx / d * s; n.position.z += dz / d * s; n.rotation.y = Math.atan2(dx, dz); moving = s > dt; }
       }
       else {
         const dx = player.position.x - n.position.x, dz = player.position.z - n.position.z;
@@ -360,6 +378,7 @@ const World = (() => {
       }
       walk(n, moving, dt);
     }
+    spread(dt);
     const mine = player.userData.path;
     if (mine) {
       const [px, pz] = mine.pts[0], dx = px - player.position.x, dz = pz - player.position.z, d = Math.hypot(dx, dz), st = mine.speed * dt;
